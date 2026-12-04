@@ -53,7 +53,7 @@ const examplePageLinkAnnotation = {
       name: 'page',
       title: 'Side',
       type: 'reference',
-      to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'navigationPage'}],
+      to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'sectionPageV2'}, {type: 'navigationPage'}],
       validation: (rule) => rule.required(),
     }),
   ],
@@ -75,7 +75,7 @@ export const articleTextBlock = defineArrayMember({
   },
 })
 
-const sectionArticleTextBlock = defineArrayMember({
+export const sectionArticleTextBlock = defineArrayMember({
   type: 'block',
   styles: [
     {title: 'Normal', value: 'normal'},
@@ -196,7 +196,7 @@ export const articleLinkListContentBlockType = defineType({
               name: 'page',
               title: 'Side',
               type: 'reference',
-              to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'navigationPage'}],
+              to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'sectionPageV2'}, {type: 'navigationPage'}],
               validation: (rule) => rule.required(),
             }),
             defineField({
@@ -219,7 +219,7 @@ export const articleLinkListContentBlockType = defineType({
         defineArrayMember({
           title: 'Side (uten egen lenketekst)',
           type: 'reference',
-          to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'navigationPage'}],
+          to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'sectionPageV2'}, {type: 'navigationPage'}],
           validation: (rule) => rule.required(),
         }),
       ],
@@ -600,7 +600,7 @@ export const articleButtonContentBlockType = defineType({
               name: 'page',
               title: 'Side',
               type: 'reference',
-              to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'navigationPage'}],
+              to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'sectionPageV2'}, {type: 'navigationPage'}],
               hidden: ({parent}) => parent?.linkType !== 'internal',
             }),
             defineField({
@@ -666,7 +666,7 @@ export const articleButtonContentBlockType = defineType({
       name: 'page',
       title: 'Side',
       type: 'reference',
-      to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'navigationPage'}],
+      to: [{type: 'article'}, {type: 'sectionPage'}, {type: 'sectionPageV2'}, {type: 'navigationPage'}],
       hidden: ({parent}) => parent?.linkType !== 'internal',
       validation: (rule) =>
         rule.custom((value, context) => {

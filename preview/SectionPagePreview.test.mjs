@@ -534,6 +534,24 @@ test('resolves and deduplicates page references in examples, link lists and butt
       {_id: 'section-target', title: 'Målside', slug: {current: 'malside'}},
     ]))
     assert.equal(document.querySelector('blockquote a[href="/malside"]').textContent, 'Se eksempelet')
+
+    await act(async () => reactRoot.render(createElement(SectionPagePreview, {
+      document: {displayed: {_type: 'sectionPageV2', sections: [{
+        _key: 'section', heading: 'Seksjon', content: [
+          {_key: 'intro', _type: 'block', children: [{_key: 'span', _type: 'span', text: 'Intro'}]},
+          list, button, example,
+        ],
+      }]}},
+    })))
+    assert.deepEqual(pending[5].parameters, {ids: ['page-b', 'page-a', 'page-c']})
+    await act(async () => pending[5].resolve([
+      {_id: 'page-a', title: 'Side A', slug: {current: 'side-a'}},
+      {_id: 'page-b', title: 'Side B', slug: {current: 'side-b'}},
+      {_id: 'page-c', title: 'Side C', slug: {current: 'side-c'}},
+    ]))
+    assert.equal(document.querySelectorAll('section li a').length, 2)
+    assert.equal(document.querySelector('section a[href="/side-a"]:not(li a)').textContent, 'Knapp')
+    assert.equal(document.querySelector('section blockquote a[href="/side-c"]').textContent, 'Se eksempelet')
   } finally {
     await act(async () => reactRoot.unmount())
     dom.window.close()
@@ -620,6 +638,41 @@ test('renders accordion groups and link lists inside section page content', () =
 
   assert.ok(html.includes('Spørsmål i seksjonen'), html)
   assert.ok(html.includes('Legg til minst én side for å forhåndsvise lenkelisten.'), html)
+})
+
+test('renders V2 portable text, lists and embedded objects in order within a section', () => {
+  const paragraph = (key, value, extra = {}) => ({
+    _key: key, _type: 'block', style: 'normal', markDefs: [],
+    children: [{_key: `${key}-span`, _type: 'span', text: value, marks: []}],
+    ...extra,
+  })
+  const html = render(SectionPagePreview, {
+    _type: 'sectionPageV2',
+    title: 'V2',
+    sections: [{
+      _key: 'section', heading: 'Seksjon', icon: 'completed',
+      content: [
+        paragraph('before', 'Før objektet'),
+        paragraph('item1', 'Første punkt', {listItem: 'bullet', level: 1}),
+        paragraph('item2', 'Andre punkt', {listItem: 'bullet', level: 1}),
+        {_key: 'example', _type: 'eksempel', text: [paragraph('example-text', 'Et eksempel')]},
+        {_key: 'group', _type: 'accordionGroup',
+          accordions: [{_key: 'accordion', title: 'Trekkspill', content: []}]},
+        {_key: 'links', _type: 'lenkeliste', pages: []},
+        paragraph('heading', 'Underoverskrift', {style: 'h2'}),
+        paragraph('after', 'Etter objektet'),
+      ],
+    }],
+  })
+  const dom = new JSDOM(html)
+  const section = dom.window.document.querySelector('section')
+  assert.equal(section.querySelectorAll('ul li').length, 2)
+  assert.ok([...section.querySelectorAll('h3')].some((heading) => heading.textContent === 'Underoverskrift'))
+  assert.ok(html.indexOf('Før objektet') < html.indexOf('Et eksempel'))
+  assert.ok(html.indexOf('Et eksempel') < html.indexOf('Etter objektet'))
+  assert.match(html, /Trekkspill/)
+  assert.match(html, /Legg til minst én side for å forhåndsvise lenkelisten/)
+  dom.window.close()
 })
 
 test('shows added system icons in centered white-on-black circles beside section text', () => {

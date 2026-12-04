@@ -2,10 +2,8 @@ import {BlockContentIcon} from '@sanity/icons'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {ContentBuilderInput} from '../components/ContentBuilderInput'
 import {SectionIconInput} from '../components/SectionIconInput'
-import {articleContentBlocks, sectionIconOptions} from './articleContentBlocks'
+import {articleContentBlocks, sectionArticleTextBlock, sectionIconOptions} from './articleContentBlocks'
 import {articleType} from './articleType'
-
-export const MAX_SECTIONS = 10
 
 export const pageSectionType = defineType({
   name: 'pageSection',
@@ -64,12 +62,49 @@ export const sectionPageType = defineType({
     defineField({
       name: 'sections',
       title: 'Seksjoner',
-      description: 'Maks. 10 seksjoner.',
       type: 'array',
       group: 'content',
       of: [defineArrayMember({type: 'pageSection'})],
-      validation: (rule) => rule.required().min(1).max(MAX_SECTIONS),
+      validation: (rule) => rule.required().min(1),
     }),
   ],
   preview: articleType.preview,
+})
+
+export const pageSectionV2Type = defineType({
+  ...pageSectionType,
+  name: 'pageSectionV2',
+  fields: [
+    ...pageSectionType.fields.filter((field) => field.name !== 'content'),
+    defineField({
+      name: 'content',
+      title: 'Innhold',
+      type: 'array',
+      of: [
+        sectionArticleTextBlock,
+        ...articleContentBlocks.filter((member) =>
+          !['tekst', 'bildeOgTekst', 'krise'].includes(member.name || member.type)),
+        defineArrayMember({type: 'accordionGroup'}),
+        defineArrayMember({type: 'lenkeliste'}),
+      ],
+      validation: (rule) => rule.required().min(1),
+    }),
+  ],
+})
+
+export const sectionPageV2Type = defineType({
+  ...sectionPageType,
+  name: 'sectionPageV2',
+  title: 'Seksjonsside V2',
+  fields: [
+    ...sectionPageType.fields.filter((field) => field.name !== 'sections'),
+    defineField({
+      name: 'sections',
+      title: 'Seksjoner',
+      type: 'array',
+      group: 'content',
+      of: [defineArrayMember({type: 'pageSectionV2'})],
+      validation: (rule) => rule.required().min(1),
+    }),
+  ],
 })

@@ -188,17 +188,20 @@ chevron til venstre, uavhengig av tidligere lagrede størrelsesverdier.
 
 ## Seksjonssider (alternativ prototype)
 
-Opprett **Seksjonsside** fra **Alle seksjonssider** eller en kategorimappe.
-Fyll inn tittel, nettadresse og ingress, og bruk **Legg til seksjon**.
-Hver seksjons navn, valgfrie overskrift, valgfrie ikon og innhold redigeres
-direkte på siden, uten en seksjonsdialog. Innholdsblokkene bruker fortsatt
-vanlig blokkredigering.
+Opprett **Seksjonsside** eller **Seksjonsside V2** fra den tilsvarende listen
+eller en kategorimappe. Begge har seksjoner med obligatorisk overskrift, ikon
+og innhold, og minst én seksjon kreves før publisering. Antallet er ikke begrenset.
 
-Siden må ha 1–10 seksjoner, med minst én innholdsblokk i hver seksjon før
-publisering. Bruk **Flytt opp**, **Flytt ned** og **Slett seksjon** for å
-organisere innholdet. Seksjonene støtter tekst, bilde, eksempel, informasjon,
-knapp, varsel og rettskilder, men ikke krise, delt innhold eller seksjoner inni
-seksjoner.
+I den eksisterende varianten redigeres innholdet som en liste med blokker.
+I V2 skrives tekst direkte i et Portable Text-felt, der de samme tilgjengelige
+innholdsobjektene kan settes inn mellom tekstblokker. Tekstobjektet er ikke
+nødvendig i V2. Skjulte eldre blokker som krise og bilde og tekst tilbys heller
+ikke i V2. Variantene lagres som separate dokumenttyper og endrer ikke
+eksisterende innhold.
+
+En separat publiseringsfrontend må støtte dokumenttypen `sectionPageV2`,
+seksjonstypen `pageSectionV2` og Portable Text med innfelte objekter i
+seksjonenes `content`.
 
 Fanen **Forhåndsvisning av seksjonsside** bruker artikkeloppsettet.
 Seksjonene har grønne skillelinjer over og mellom seg, samt under siste seksjon,

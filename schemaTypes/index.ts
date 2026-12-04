@@ -1,5 +1,5 @@
 import {articleType} from './articleType'
-import {pageSectionType, sectionPageType} from './sectionPageType'
+import {pageSectionType, pageSectionV2Type, sectionPageType, sectionPageV2Type} from './sectionPageType'
 import {
   articleAccordionGroupContentBlockType,
   articleBlockquoteContentBlockType,
@@ -44,6 +44,8 @@ export const schemaTypes = [
   articleType,
   pageSectionType,
   sectionPageType,
+  pageSectionV2Type,
+  sectionPageV2Type,
   navigationPageType,
   navigationGroupHeadingType,
   navigationGroupType,

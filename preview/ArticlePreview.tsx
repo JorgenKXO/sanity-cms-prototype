@@ -146,6 +146,7 @@ type SeksjonBlock = {
 }
 
 type ArticleContentBlock = InnholdBlock | SeksjonBlock
+type SectionContentBlock = InnholdBlock | (PortableTextBlock & {_type: 'block'})
 
 type SharedContentDocument = {
   _id: string
@@ -154,6 +155,7 @@ type SharedContentDocument = {
 }
 
 export type ArticleDocument = {
+  _type?: string
   title?: string
   ingress?: PortableTextBlock[]
   heroEnabled?: boolean
@@ -165,7 +167,7 @@ export type ArticleDocument = {
     _key: string
     heading?: string
     icon?: string
-    content?: InnholdBlock[]
+    content?: SectionContentBlock[]
   }[]
 }
 
@@ -863,6 +865,28 @@ export function ArticlePreview(props: ArticlePreviewProps & {isSectionPage?: boo
     )
   }
 
+  function renderPortableSectionContent(content: SectionContentBlock[], hasHeading: boolean) {
+    const sectionComponents: PortableTextComponents = {
+      ...components,
+      block: hasHeading
+        ? {
+            ...components.block,
+            h2: ({children}) => <Heading as="h3" level={3}>{children}</Heading>,
+            h3: ({children}) => <Heading as="h4" level={3}>{children}</Heading>,
+          }
+        : components.block,
+      types: Object.fromEntries(
+        ['bilde', 'eksempel', 'informasjon', 'knapp', 'varsel', 'rettskilderPanel',
+          'openClose', 'accordionGroup', 'lenkeliste'].map((type) => [
+          type,
+          ({value}: {value: InnholdBlock}) => renderContentBlock(value, hasHeading),
+        ]),
+      ),
+    }
+
+    return <PortableText value={content} components={sectionComponents} />
+  }
+
   function renderTopLevelBlock(block: ArticleContentBlock, isLastSection: boolean) {
     if (block._type !== 'seksjon') {
       return renderContentBlock(block)
@@ -987,11 +1011,15 @@ export function ArticlePreview(props: ArticlePreviewProps & {isSectionPage?: boo
                           {section.heading}
                         </Heading>
                       )}
-                      {section.content?.map((block) => (
-                        <div key={block._key}>
-                          {renderContentBlock(block, Boolean(section.heading))}
-                        </div>
-                      ))}
+                      {article._type === 'sectionPageV2'
+                        ? section.content && renderPortableSectionContent(section.content, Boolean(section.heading))
+                        : section.content?.map((block) => (
+                            <div key={block._key}>
+                              {block._type === 'block'
+                                ? <p role="status">Denne innholdsblokken kan ikke forhåndsvises.</p>
+                                : renderContentBlock(block, Boolean(section.heading))}
+                            </div>
+                          ))}
                     </div>
                   </section>
                 )

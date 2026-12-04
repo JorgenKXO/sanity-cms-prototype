@@ -24,7 +24,7 @@ await build({
   stdin: {
     contents: `
       import {articleType} from './schemaTypes/articleType'
-      import {pageSectionType, sectionPageType} from './schemaTypes/sectionPageType'
+      import {pageSectionType, pageSectionV2Type, sectionPageType, sectionPageV2Type} from './schemaTypes/sectionPageType'
       import {defineType} from 'sanity'
       import {ContentBuilderInput} from './components/ContentBuilderInput'
       import {NavigationContentInput} from './components/NavigationContentInput'
@@ -45,7 +45,7 @@ await build({
         fields: [{name: 'title', type: 'string'}],
       })
       export const schemaTypes = [
-        articleType, pageSectionType, sectionPageType, rettskilderPanelType, informasjonPanelType, varselPanelType,
+        articleType, pageSectionType, pageSectionV2Type, sectionPageType, sectionPageV2Type, rettskilderPanelType, informasjonPanelType, varselPanelType,
         articleTextContentBlockType, articleImageContentBlockType, articleInformationContentBlockType,
         articleButtonContentBlockType, articleOpenCloseContentBlockType, navigationPageTestType,
         articleAccordionGroupContentBlockType,
@@ -158,18 +158,48 @@ const errors = async (sections) =>
     })
   ).filter((marker) => marker.level === 'error')
 
-test('requires one to ten sections, including exact boundary values', async () => {
-  for (const count of [1, 10]) {
-    assert.deepEqual(await errors(Array.from({length: count}, (_, i) => section(i))), [])
+test('requires at least one section without an upper limit in both variants', async () => {
+  for (const version of ['sectionPage', 'sectionPageV2']) {
+    const makeSections = (count) => Array.from({length: count}, (_, i) =>
+      version === 'sectionPage' ? section(i) : {
+        ...section(i), _type: 'pageSectionV2', content: text().text,
+      })
+    const validate = async (sections) => (await validateDocument({
+      document: {...document(sections), _type: version}, workspace, environment: 'cli',
+    })).filter((marker) => marker.level === 'error')
+    for (const count of [1, 10, 11, 25]) {
+      assert.deepEqual(await validate(makeSections(count)), [])
+    }
+    for (const sections of [[], undefined]) {
+      const result = await validate(sections)
+      assert.ok(result.some((marker) => marker.path[0] === 'sections'), JSON.stringify(result))
+    }
   }
-  for (const count of [0, 11]) {
-    const result = await errors(Array.from({length: count}, (_, i) => section(i)))
-    assert.ok(
-      result.some((marker) => marker.path[0] === 'sections'),
-      JSON.stringify(result),
-    )
+})
+
+test('V2 offers portable text and the same insertable section objects', async () => {
+  const legacy = schemaTypes.find((type) => type.name === 'pageSection')
+    .fields.find((field) => field.name === 'content')
+  const v2 = schemaTypes.find((type) => type.name === 'pageSectionV2')
+    .fields.find((field) => field.name === 'content')
+  assert.equal(v2.components, undefined)
+  assert.deepEqual(v2.of.map((member) => member.name || member.type), [
+    'block',
+    ...legacy.of.map((member) => member.name || member.type)
+      .filter((name) => !['tekst', 'bildeOgTekst', 'krise'].includes(name)),
+  ])
+  const sectionV2 = {...section(1), _type: 'pageSectionV2', content: [
+    ...text().text,
+    {_key: 'example', _type: 'eksempel', text: text().text},
+  ]}
+  const validate = async (value) => (await validateDocument({
+    document: {...document([value]), _type: 'sectionPageV2'}, workspace, environment: 'cli',
+  })).filter((marker) => marker.level === 'error')
+  assert.deepEqual(await validate(sectionV2), [])
+  for (const field of ['heading', 'icon', 'content']) {
+    const result = await validate({...sectionV2, [field]: undefined})
+    assert.ok(result.some((marker) => marker.path.includes(field)), JSON.stringify(result))
   }
-  assert.ok((await errors(undefined)).some((marker) => marker.path[0] === 'sections'))
 })
 
 test('requires section heading, icon, and content', async () => {
@@ -526,7 +556,7 @@ test('defines link lists with a list icon and uncapped ordered Sanity page refer
   assert.equal(link.type, 'object')
   assert.deepEqual(link.fields.map((field) => field.name), ['page', 'label'])
   assert.deepEqual(link.fields.find((field) => field.name === 'page').to.map((target) => target.type), [
-    'article', 'sectionPage', 'navigationPage',
+    'article', 'sectionPage', 'sectionPageV2', 'navigationPage',
   ])
   assert.ok(pages.of.some((member) => member.type === 'reference'))
   assert.equal(link.preview.prepare({label: 'Egen tekst', pageTitle: 'Original'}).title, 'Egen tekst')
@@ -706,7 +736,7 @@ test('defines examples without a name or color field and validates rich text', a
   assert.equal(pageLink.title, 'Lenke')
   assert.equal(pageLink.icon, LinkIcon)
   assert.deepEqual(pageLink.fields[0].to.map((target) => target.type), [
-    'article', 'sectionPage', 'navigationPage',
+    'article', 'sectionPage', 'sectionPageV2', 'navigationPage',
   ])
   assert.equal(pageLink.fields[0].validation({required: () => 'required'}), 'required')
   assert.equal(example.preview.prepare({blocks: text().text}).title, 'Innhold')

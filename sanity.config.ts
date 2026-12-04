@@ -39,6 +39,13 @@ export default defineConfig({
         value: (params: {kategori?: string}) => ({kategori: params.kategori}),
       },
       {
+        id: 'sectionPageV2-with-kategori',
+        title: 'Seksjonsside V2 med kategori',
+        schemaType: 'sectionPageV2',
+        parameters: [{name: 'kategori', type: 'string'}],
+        value: (params: {kategori?: string}) => ({kategori: params.kategori}),
+      },
+      {
         id: 'article-with-kategori',
         title: 'Artikkel med kategori',
         schemaType: 'article',
@@ -50,9 +57,10 @@ export default defineConfig({
   document: {
     newDocumentOptions: (prev) =>
       prev.filter((option) =>
-        ['article', 'article-with-kategori', 'sectionPage', 'sectionPage-with-kategori'].includes(
-          option.templateId,
-        ),
+        [
+          'article', 'article-with-kategori', 'sectionPage', 'sectionPage-with-kategori',
+          'sectionPageV2', 'sectionPageV2-with-kategori',
+        ].includes(option.templateId),
       ),
   },
   i18n: {

@@ -14,7 +14,7 @@ import {SharedContentUsage} from './preview/SharedContentUsage'
 import {kategoriOptions} from './schemaTypes/kategoriOptions'
 
 export const defaultDocumentNode: DefaultDocumentNodeResolver = (S, {schemaType}) => {
-  if (schemaType === 'sectionPage') {
+  if (schemaType === 'sectionPage' || schemaType === 'sectionPageV2') {
     return S.document().views([
       S.view.form().icon(EditIcon),
       S.view.component(SectionPagePreview).title('Forhåndsvisning av seksjonsside').icon(EyeOpenIcon),
@@ -67,23 +67,23 @@ const allArticles = (S: Parameters<StructureResolver>[0]) =>
     )
 
 const sectionPages = (S: Parameters<StructureResolver>[0], title = 'Alle seksjonssider',
-  category?: {suffix: string; value?: string}) =>
+  category?: {suffix: string; value?: string}, version: 'sectionPage' | 'sectionPageV2' = 'sectionPage') =>
   S.listItem()
     .title(title)
-    .id(`sectionPages-${category?.suffix || 'all'}`)
+    .id(`${version === 'sectionPage' ? 'sectionPages' : 'sectionPagesV2'}-${category?.suffix || 'all'}`)
     .icon(FolderIcon)
     .child(
       S.documentList()
         .title(title)
-        .schemaType('sectionPage')
+        .schemaType(version)
         .apiVersion('2026-09-10')
-        .filter(`_type == "sectionPage"${category
+        .filter(`_type == "${version}"${category
           ? category.value ? ' && kategori == $kategori' : ' && !defined(kategori)'
           : ''}`)
         .params(category?.value ? {kategori: category.value} : {})
         .initialValueTemplates(category?.value
-          ? [S.initialValueTemplateItem('sectionPage-with-kategori', {kategori: category.value})]
-          : [S.initialValueTemplateItem('sectionPage')]),
+          ? [S.initialValueTemplateItem(`${version}-with-kategori`, {kategori: category.value})]
+          : [S.initialValueTemplateItem(version)]),
     )
 
 // Bygger én kategorimappe med artikler og seksjonssider, forhåndsutfylt
@@ -107,6 +107,7 @@ function kategoriFolder(
         .id(`kategori-${idSuffix}-list`)
         .items([
           sectionPages(S, 'Seksjonssider', {suffix: idSuffix, value}),
+          sectionPages(S, 'Seksjonssider V2', {suffix: idSuffix, value}, 'sectionPageV2'),
           S.listItem()
             .title('Artikler')
             .id(`kategori-${idSuffix}-artikler`)
@@ -139,6 +140,7 @@ export const deskStructure: StructureResolver = (S) =>
     .items([
       allArticles(S),
       sectionPages(S),
+      sectionPages(S, 'Alle seksjonssider V2', undefined, 'sectionPageV2'),
       S.divider(),
       ...kategoriFolders(S),
     ])

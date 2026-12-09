@@ -38,7 +38,7 @@ const rettskilderTextBlock = defineArrayMember({
 })
 
 // Ren tekst, uthevet tekst (fet/kursiv), lenker og underoverskrifter.
-const informasjonTextBlock = defineArrayMember({
+export const informasjonTextBlock = defineArrayMember({
   type: 'block',
   styles: [
     {title: 'Normal', value: 'normal'},

@@ -27,6 +27,7 @@ import {
   forsideNavigasjonskortType,
   forsideType,
 } from './globaler/forsideType'
+import {globalKrisePanelType, globalVarselPanelType} from './varsler/varselDokumentTypes'
 
 export const schemaTypes = [
   siteSettingsType,
@@ -58,4 +59,6 @@ export const schemaTypes = [
   forsideNavigasjonsgruppeType,
   forsideNavigasjonskortType,
   bildeOgTekstPanelType,
+  globalVarselPanelType,
+  globalKrisePanelType,
 ]

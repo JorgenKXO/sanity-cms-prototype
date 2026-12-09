@@ -1,8 +1,10 @@
 import {
   EditIcon,
+  ErrorOutlineIcon,
   EyeOpenIcon,
   FolderIcon,
   MasterDetailIcon,
+  WarningOutlineIcon,
 } from '@sanity/icons'
 import type {DefaultDocumentNodeResolver, StructureResolver} from 'sanity/structure'
 
@@ -134,6 +136,41 @@ const kategoriFolders = (S: Parameters<StructureResolver>[0]) => [
   kategoriFolder(S, 'Uten kategori', undefined, 'none'),
 ]
 
+const varsler = (S: Parameters<StructureResolver>[0]) =>
+  S.listItem()
+    .title('Varsler')
+    .id('varsler')
+    .icon(ErrorOutlineIcon)
+    .child(
+      S.list()
+        .title('Varsler')
+        .id('varsler-list')
+        .items([
+          S.listItem()
+            .title('Varselpanel')
+            .id('varsler-varselpanel')
+            .icon(ErrorOutlineIcon)
+            .child(
+              S.documentTypeList('globalVarselPanel')
+                .title('Varselpanel')
+                .id('varsler-varselpanel-list')
+                .apiVersion('2026-09-10')
+                .filter('_type == "globalVarselPanel"'),
+            ),
+          S.listItem()
+            .title('Krisepanel')
+            .id('varsler-krisepanel')
+            .icon(WarningOutlineIcon)
+            .child(
+              S.documentTypeList('globalKrisePanel')
+                .title('Krisepanel')
+                .id('varsler-krisepanel-list')
+                .apiVersion('2026-09-10')
+                .filter('_type == "globalKrisePanel"'),
+            ),
+        ]),
+    )
+
 export const deskStructure: StructureResolver = (S) =>
   S.list()
     .title('Innhold')
@@ -141,6 +178,8 @@ export const deskStructure: StructureResolver = (S) =>
       allArticles(S),
       sectionPages(S),
       sectionPages(S, 'Alle seksjonssider V2', undefined, 'sectionPageV2'),
+      S.divider(),
+      varsler(S),
       S.divider(),
       ...kategoriFolders(S),
     ])

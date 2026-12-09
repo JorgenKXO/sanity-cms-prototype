@@ -2,6 +2,7 @@ import {BlockContentIcon, EarthGlobeIcon} from '@sanity/icons'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {ContentBuilderInput} from '../components/ContentBuilderInput'
 import {articleContentBlocks} from './articleContentBlocks'
+import {tilknyttedeVarslerDecoration} from './varsler/tilknyttedeVarsler'
 import {highlightedIntroFields, highlightedIntroGroup} from './shared/highlightedIntroFields'
 export {articleTextBlock} from './articleContentBlocks'
 
@@ -86,6 +87,7 @@ export const articleType = defineType({
       validation: (rule) => rule.required().min(1),
     }),
   ],
+  renderMembers: (members) => [...members, tilknyttedeVarslerDecoration],
   preview: {
     select: {
       title: 'title',

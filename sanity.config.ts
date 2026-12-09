@@ -55,12 +55,15 @@ export default defineConfig({
     ],
   },
   document: {
-    newDocumentOptions: (prev) =>
+    newDocumentOptions: (prev, {creationContext}) =>
       prev.filter((option) =>
         [
           'article', 'article-with-kategori', 'sectionPage', 'sectionPage-with-kategori',
           'sectionPageV2', 'sectionPageV2-with-kategori',
-        ].includes(option.templateId),
+        ].includes(option.templateId) ||
+        (creationContext.type === 'structure' &&
+          ['globalVarselPanel', 'globalKrisePanel'].includes(creationContext.schemaType) &&
+          option.templateId === creationContext.schemaType),
       ),
   },
   i18n: {

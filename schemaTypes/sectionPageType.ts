@@ -4,6 +4,7 @@ import {ContentBuilderInput} from '../components/ContentBuilderInput'
 import {SectionIconInput} from '../components/SectionIconInput'
 import {articleContentBlocks, sectionArticleTextBlock, sectionIconOptions} from './articleContentBlocks'
 import {articleType} from './articleType'
+import {tilknyttedeVarslerDecoration} from './varsler/tilknyttedeVarsler'
 
 export const pageSectionType = defineType({
   name: 'pageSection',
@@ -68,6 +69,7 @@ export const sectionPageType = defineType({
       validation: (rule) => rule.required().min(1),
     }),
   ],
+  renderMembers: (members) => [...members, tilknyttedeVarslerDecoration],
   preview: articleType.preview,
 })
 

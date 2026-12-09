@@ -165,6 +165,11 @@ seksjoner, `varselPanel` med `body` på navigasjonssider). En separat
 publiseringsfrontend må støtte de utvidede innholdsvalgene og den faste
 visningen.
 
+Globale varselpaneler og krisepaneler opprettes under **Varsler** i Studio.
+Hvert varsel har et valg for hvor det skal vises: alle sider, sider med valgte
+temaer, eller bestemte sider. Sider som er valgt under «Bestemte sider», viser
+varselet under «Tilknyttede varsler». Koblingen administreres fra varselet.
+
 ## Trekkspill i artikler
 
 Legg til **Trekkspill-gruppe** i artikkelinnholdet og opprett trekkspill med

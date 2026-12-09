@@ -6,6 +6,7 @@ import {
 } from '@sanity/icons'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {kategoriOptions} from './kategoriOptions'
+import {tilknyttedeVarslerDecoration} from './varsler/tilknyttedeVarsler'
 import {NavigationContentInput} from '../components/NavigationContentInput'
 import {NavigationTileReferenceInput} from '../components/NavigationTileReferenceInput'
 import {navigationTileFields} from './shared/navigationTileFields'
@@ -181,6 +182,7 @@ export const navigationPageType = defineType({
       validation: (rule) => rule.max(160),
     }),
   ],
+  renderMembers: (members) => [...members, tilknyttedeVarslerDecoration],
   preview: {
     select: {title: 'title', subtitle: 'kategori'},
   },

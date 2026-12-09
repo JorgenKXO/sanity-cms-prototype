@@ -13,6 +13,7 @@ import {
 } from '../../components/HomepageIconInput'
 import {articleTextBlock} from '../articleContentBlocks'
 import {navigationTileFields} from '../shared/navigationTileFields'
+import {tilknyttedeVarslerDecoration} from '../varsler/tilknyttedeVarsler'
 
 export const forsideNavigasjonskortType = defineType({
   name: 'forsideNavigasjonskort',
@@ -221,6 +222,7 @@ export const forsideType = defineType({
       validation: (rule) => rule.required().min(1),
     }),
   ],
+  renderMembers: (members) => [...members, tilknyttedeVarslerDecoration],
   preview: {
     select: {title: 'title', slug: 'slug.current'},
     prepare({title, slug}) {
